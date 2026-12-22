@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIRROR — Digital Worlds</title>
+<style>
+:root{--bg:#080b12;--panel:#101725;--panel2:#151f30;--line:#25334a;--text:#edf5ff;--muted:#8da2bd;--cyan:#68d9ff;--violet:#9c8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#172338;color:var(--text);border-radius:10px;padding:9px 12px;transition:.18s}button:hover{border-color:var(--cyan);background:#1b2d45}button.primary{background:linear-gradient(120deg,#177da0,#5148a7);border:0}button.active{border-color:var(--cyan);color:var(--cyan);background:#122b3b}
+.app{height:100dvh;display:grid;grid-template-rows:60px 1fr;grid-template-columns:250px 1fr 270px;grid-template-areas:"top top top" "left view right"}
+.top{grid-area:top;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#0b101a;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em}.logo{width:30px;height:30px;border:1px solid #4bbfe8;border-radius:9px;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 18px #3ac7ff33}
+.top-actions{display:flex;gap:8px;align-items:center}.status{font-size:11px;color:#8ee7b4;letter-spacing:.12em;margin-right:8px}
+.left,.right{background:var(--panel);padding:16px;overflow:auto}.left{grid-area:left;border-right:1px solid var(--line)}.right{grid-area:right;border-left:1px solid var(--line)}
+.view{grid-area:view;position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 45%,#17263b 0%,#0b111d 55%,#070a11 100%)}
+#scene{width:100%;height:100%;display:block}
+.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin:3px 0 12px}
+.section{margin-bottom:23px}.section h3{font-size:12px;color:#dceaff;margin:0 0 10px;font-weight:650}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.preset{padding:0;overflow:hidden;text-align:left;background:#131e2e}.preset .thumb{height:64px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#1d3952,#182039)}.preset span{display:block;padding:8px;font-size:12px}
+.tool-list{display:grid;gap:7px}.tool{display:flex;align-items:center;gap:9px;text-align:left}.tool b{font-size:17px;color:var(--cyan);width:22px;text-align:center}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:var(--muted)}select,input[type="text"]{width:100%;background:#0c1421;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}
+input[type="color"]{width:100%;height:38px;border:1px solid var(--line);background:#0c1421;border-radius:9px;padding:4px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5}.view-title{position:absolute;left:20px;top:18px;pointer-events:none}.view-title strong{font-size:13px;letter-spacing:.12em}.view-title div{font-size:11px;color:var(--muted);margin-top:5px}
+.view-controls{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:7px;background:#0b1320cc;padding:7px;border:1px solid #31435b;border-radius:14px;backdrop-filter:blur(12px)}
+.view-controls button{font-size:11px;padding:8px 11px}.toast{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);background:#15263a;border:1px solid #34516b;border-radius:10px;padding:9px 13px;color:#dff7ff;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+.stat{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:8px 0;border-bottom:1px solid #202d40}.stat strong{color:var(--text);font-weight:600}
+@media(max-width:850px){.app{grid-template-columns:190px 1fr;grid-template-areas:"top top" "left view";}.right{display:none}.left{padding:12px}.brand{font-size:13px}.top{padding:0 10px}.top-actions button{padding:8px;font-size:11px}}
+@media(max-width:560px){body{overflow:auto}.app{height:100dvh;grid-template-columns:1fr;grid-template-rows:54px 1fr 190px;grid-template-areas:"top" "view" "left"}.left{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:12px}.section{margin:0}.right{display:none}.preset-grid{grid-template-columns:1fr 1fr}.preset .thumb{height:42px}.tool-list{grid-template-columns:1fr 1fr}.view-title{top:10px;left:12px}.top-actions .status{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo">M</div><span>MIRROR</span><span style="font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.08em">STUDIO / 0.1</span></div>
+  <div class="top-actions"><span class="status">● LOCAL PROJECT</span><button id="resetBtn">Resetar</button><button id="saveBtn" class="primary">Salvar projeto</button></div>
+</header>
+<aside class="left">
+  <div class="section">
+    <div class="eyebrow">01 / Ambientes</div>
+    <div class="preset-grid">
+      <button class="preset" data-scene="room"><div class="thumb">▱</div><span>Quarto</span></button>
+      <button class="preset" data-scene="house"><div class="thumb">⌂</div><span>Casa</span></button>
+      <button class="preset" data-scene="city"><div class="thumb">▥</div><span>Cidade</span></button>
+      <button class="preset" data-scene="empty"><div class="thumb">◇</div><span>Espaço vazio</span></button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="eyebrow">02 / Construir</div>
+    <div class="tool-list">
+      <button class="tool" id="addBox"><b>＋</b>Adicionar bloco</button>
+      <button class="tool" id="addSphere"><b>◉</b>Adicionar esfera</button>
+      <button class="tool" id="addPlant"><b>♧</b>Adicionar planta</button>
+      <button class="tool" id="deleteObj"><b>×</b>Excluir selecionado</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="eyebrow">03 / Visualização</div>
+    <div class="field"><label>Modo de câmera</label><select id="cameraMode"><option value="orbit">Órbita livre</option><option value="top">Vista superior</option><option value="front">Vista frontal</option></select></div>
+    <div class="hint">Arraste para girar a câmera. Use a roda do mouse para aproximar. Clique em um objeto para selecioná-lo.</div>
+  </div>
+</aside>
+<main class="view">
+  <canvas id="scene"></canvas>
+  <div class="view-title"><strong id="sceneName">QUARTO / DIGITAL TWIN</strong><div>EDITOR 3D INTERATIVO · ARRASTE PARA EXPLORAR</div></div>
+  <div class="view-controls"><button id="toggleGrid" class="active">Grade</button><button id="toggleWire">Contornos</button><button id="frameBtn">Centralizar</button></div>
+  <div class="toast" id="toast">Projeto salvo neste dispositivo.</div>
+</main>
+<aside class="right">
+  <div class="section"><div class="eyebrow">04 / Inspetor</div><h3>Objeto selecionado</h3>
+    <div class="field"><label>Nome</label><input id="objName" type="text" placeholder="Nenhum objeto" disabled></div>
+    <div class="field"><label>Cor</label><input id="objColor" type="color" value="#68d9ff" disabled></div>
+    <div class="field"><label>Escala</label><input id="objScale" type="range" min=".4" max="2.5" step=".1" value="1" disabled></div>
+    <div class="hint">Selecione um objeto na cena para editar sua aparência.</div>
+  </div>
+  <div class="section"><div class="eyebrow">05 / Projeto</div>
+    <div class="stat"><span>Ambiente</span><strong id="statScene">Quarto</strong></div>
+    <div class="stat"><span>Objetos adicionados</span><strong id="statObjects">0</strong></div>
+    <div class="stat"><span>Motor</span><strong>WebGL / 3D</strong></div>
+  </div>
+</aside>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const canvas=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0b111d');
+const camera=new THREE.PerspectiveCamera(48,1,.1,500);camera.position.set(8,7,10);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xc7e7ff,0x263047,2));
+const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(7,12,8);key.castShadow=true;scene.add(key);
+const fill=new THREE.PointLight(0x4fcfff,35,35);fill.position.set(-5,5,-4);scene.add(fill);
+const world=new THREE.Group();scene.add(world);let grid,selected=null,objects=[],wire=false,current='room';
+const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness,metalness:.08});
+function meshBox(name,pos,size,color){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),mat(color));m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;world.add(m);objects.push(m);return m}
+function floor(size=12){const f=new THREE.Mesh(new THREE.PlaneGeometry(size,size),mat('#172235'));f.rotation.x=-Math.PI/2;f.receiveShadow=true;f.name='Piso';world.add(f);return f}
+function wall(pos,size,color='#26364c'){const m=meshBox('Parede',pos,size,color);return m}
+function clearWorld(){while(world.children.length){const o=world.children[0];world.remove(o);if(o.geometry)o.geometry.dispose()}objects=[];selected=null;inspect()}
+function makeGrid(size=14){if(grid)world.remove(grid);grid=new THREE.GridHelper(size,size,'#3b7895','#25364b');grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.42;world.add(grid)}
+function plant(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.45,16),mat('#bd8061'));pot.position.set(x,.23,z);pot.castShadow=true;pot.name='Vaso';world.add(pot);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1.1,8),mat('#477d61'));stem.position.set(x,.95,z);world.add(stem);for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mat('#62a77c'));leaf.scale.set(1.3,.55,.7);leaf.position.set(x+Math.cos(i*1.25)*.3,1.25+(i%2)*.18,z+Math.sin(i*1.25)*.3);leaf.castShadow=true;world.add(leaf)}}
+function build(type){
+ clearWorld();current=type;makeGrid(type==='city'?40:14);
+ if(type==='room'){floor(10);wall([0,2.5,-5],[10,5,.18]);wall([-5,2.5,0],[.18,5,10]);meshBox('Cama',[0,.45,-1.5],[2.5,.55,3],'#536f98');meshBox('Colchão',[0,.85,-1.5],[2.35,.3,2.85],'#d5dfeb');meshBox('Mesa lateral',[2, .55,-2.7],[.8,1,.8],'#9b765d');meshBox('Tapete',[0,.035,1.5],[4,.04,2.5],'#344b68');plant(-3,-3);sceneName('QUARTO / DIGITAL TWIN');}
+ if(type==='house'){floor(14);wall([0,1.5,-5],[10,3,.2]);wall([-5,1.5,0],[.2,3,10]);wall([5,1.5,0],[.2,3,10]);wall([0,1.5,5],[10,3,.2]);wall([0,3.05,0],[10,.15,10],'#536a87');meshBox('Sofá',[-1,.5,-2],[3,1,1],'#536f98');meshBox('Mesa de centro',[0,.35,0],[1.6,.4,1],'#b18b69');meshBox('Cama',[2,.4,2],[2.2,.5,2.5],'#d5dfeb');plant(-3,-3);sceneName('CASA / DIGITAL TWIN');}
+ if(type==='city'){floor(42);for(let x=-16;x<=16;x+=4)for(let z=-16;z<=16;z+=4){if(Math.random()<.16)continue;let h=2+Math.random()*9,w=1.7+Math.random()*1.2;let b=meshBox('Edifício',[x,h/2,z],[w,h,w],['#38516d','#536783','#31445d','#4b5d79'][Math.floor(Math.random()*4)]);b.material.roughness=.85;}sceneName('CIDADE / DIGITAL TWIN');}
+ if(type==='empty'){floor(14);sceneName('ESPAÇO VAZIO / SANDBOX');}
+ document.querySelector('#statScene').textContent=({room:'Quarto',house:'Casa',city:'Cidade',empty:'Espaço vazio'})[type];updateStats();camera.position.set(type==='city'?19:8,type==='city'?16:7,type==='city'?20:10);controls.target.set(0,1,0);controls.update();inspect();
+}
+function sceneName(t){document.querySelector('#sceneName').textContent=t}
+function updateStats(){document.querySelector('#statObjects').textContent=objects.length}
+function inspect(){const enabled=!!selected;['objName','objColor','objScale'].forEach(id=>document.getElementById(id).disabled=!enabled);document.querySelector('#objName').value=selected?.name||'';if(selected){document.querySelector('#objColor').value='#'+selected.material.color.getHexString();document.querySelector('#objScale').value=selected.scale.x}}
+function select(o){if(selected?.material?.emissive)selected.material.emissive.set('#000000');selected=o;if(selected?.material?.emissive)selected.material.emissive.set('#17394a');inspect()}
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(objects,false);if(hits.length)select(hits[0].object);});
+function addObject(kind){let o;if(kind==='box')o=meshBox('Bloco novo',[0,.6,0],[1.2,1.2,1.2],'#68d9ff');if(kind==='sphere'){o=new THREE.Mesh(new THREE.SphereGeometry(.7,32,24),mat('#9c8cff'));o.position.set(0,.8,0);o.name='Esfera nova';o.castShadow=true;world.add(o);objects.push(o)}if(kind==='plant'){plant(0,0);o=objects.find(x=>x.name==='Vaso')}select(o);updateStats()}
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>build(b.dataset.scene)));
+document.querySelector('#addBox').onclick=()=>addObject('box');document.querySelector('#addSphere').onclick=()=>addObject('sphere');document.querySelector('#addPlant').onclick=()=>addObject('plant');
+document.querySelector('#deleteObj').onclick=()=>{if(!selected)return;world.remove(selected);objects=objects.filter(x=>x!==selected);selected=null;inspect();updateStats()};
+document.querySelector('#objName').oninput=e=>{if(selected)selected.name=e.target.value};
+document.querySelector('#objColor').oninput=e=>{if(selected)selected.material.color.set(e.target.value)};
+document.querySelector('#objScale').oninput=e=>{if(selected)selected.scale.setScalar(+e.target.value)};
+document.querySelector('#toggleGrid').onclick=e=>{grid.visible=!grid.visible;e.target.classList.toggle('active',grid.visible)};
+document.querySelector('#toggleWire').onclick=e=>{wire=!wire;objects.forEach(o=>{if(o.material)o.material.wireframe=wire});e.target.classList.toggle('active',wire)};
+document.querySelector('#cameraMode').onchange=e=>{const t=e.target.value;if(t==='top')camera.position.set(0,18,.01);if(t==='front')camera.position.set(0,4,18);if(t==='orbit')camera.position.set(8,7,10);controls.target.set(0,1,0);controls.update()};
+document.querySelector('#frameBtn').onclick=()=>{camera.position.set(8,7,10);controls.target.set(0,1,0);controls.update()};
+function snapshot(){return {current,objects:objects.map(o=>({name:o.name,position:o.position.toArray(),scale:o.scale.toArray(),color:'#'+o.material.color.getHexString(),geometry:o.geometry.type}))}}
+document.querySelector('#saveBtn').onclick=()=>{localStorage.setItem('mirror-project',JSON.stringify(snapshot()));const t=document.querySelector('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+document.querySelector('#resetBtn').onclick=()=>build('room');
+const saved=localStorage.getItem('mirror-project');if(saved){try{const data=JSON.parse(saved);build(data.current||'room');data.objects?.forEach(o=>{let n;if(o.geometry==='SphereGeometry')n=addObject('sphere');else n=addObject('box');n.name=o.name;n.position.fromArray(o.position);n.scale.fromArray(o.scale);n.material.color.set(o.color)});select(null)}catch{build('room')}}else build('room');
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body>
+</html>
